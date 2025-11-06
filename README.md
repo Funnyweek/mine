@@ -1,1 +1,1 @@
-# funnyweek.github.io
+Minecraft project 
