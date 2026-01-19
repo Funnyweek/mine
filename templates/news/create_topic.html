@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Создать тему · Форум</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+<header>
+    <div class="header-container">
+        <a href="{% url 'index' %}" class="logo">MC SERVER</a>
+        <nav>
+            <a href="{% url 'index' %}">Главная</a>
+            <a href="{% url 'donate' %}">Донат</a>
+            <a href="{% url 'shop' %}">Магазин</a>
+            <a href="{% url 'rules' %}">Правила</a>
+            <a href="{% url 'forum' %}">Форум</a>
+        </nav>
+    </div>
+</header>
+
+<main class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Создать тему форума</h1>
+        <p class="form-subtitle">Напиши заголовок, свой ник и первый пост темы</p>
+        <div class="form-divider"></div>
+    </div>
+
+    <form method="post" class="news-form">
+        {% csrf_token %}
+        <div class="form-group">
+            <label class="form-label">Заголовок темы</label>
+            <input type="text" name="title" class="form-input" placeholder="Например: Предложения по спавну" required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Ник на сервере</label>
+            <input type="text" name="author_name" class="form-input" placeholder="Ваш ник (можно оставить пустым)">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Текст первого сообщения</label>
+            <textarea name="content" class="form-textarea" placeholder="Опишите суть темы" required></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="form-submit-btn">
+                Опубликовать тему
+                <span class="btn-arrow">→</span>
+            </button>
+            <a href="{% url 'forum' %}" class="form-cancel-btn">Отмена</a>
+        </div>
+    </form>
+</main>
+
+<footer>
+    <p>© 2025 Minecraft Server. Форум.</p>
+</footer>
+</body>
+</html>
+

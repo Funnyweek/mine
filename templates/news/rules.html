@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Правила · Minecraft сервер</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+<header>
+    <div class="header-container">
+        <a href="{% url 'index' %}" class="logo">MC SERVER</a>
+        <nav>
+            <a href="{% url 'index' %}">Главная</a>
+            <a href="{% url 'donate' %}">Донат</a>
+            <a href="{% url 'shop' %}">Магазин</a>
+            <a href="{% url 'rules' %}">Правила</a>
+            <a href="{% url 'forum' %}">Форум</a>
+            {% if current_user %}
+                <a href="{% url 'profile' %}" class="user-avatar-link">
+                    {% if current_user.avatar %}
+                        <img src="{{ current_user.avatar.url }}" alt="{{ current_user.username }}" class="user-avatar">
+                    {% else %}
+                        <div class="user-avatar-placeholder">{{ current_user.username|first|upper }}</div>
+                    {% endif %}
+                    <span class="user-name">{{ current_user.username }}</span>
+                </a>
+                <a href="{% url 'logout' %}">Выход</a>
+            {% else %}
+                <a href="{% url 'register' %}">Регистрация</a>
+                <a href="{% url 'login' %}">Вход</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<main class="mc-rules-container">
+    <section class="mc-section">
+        <div class="mc-section-header">
+            <h1 class="mc-section-title">Правила сервера</h1>
+            {% if current_user.is_admin %}
+                <a href="{% url 'create_rule' %}" class="mc-link-small">Добавить правило</a>
+            {% endif %}
+        </div>
+        <div class="mc-rules-list">
+            {% if rules %}
+                {% for rule in rules %}
+                <div class="mc-rule-card">
+                    <div class="rule-header">
+                        <h2>{{ rule.title }}</h2>
+                        {% if current_user.is_admin %}
+                            <div class="rule-actions">
+                                <a href="{% url 'edit_rule' rule.id %}" class="rule-edit-btn">✏️ Редактировать</a>
+                                <a href="{% url 'delete_rule' rule.id %}" class="rule-delete-btn" onclick="return confirm('Вы уверены, что хотите удалить это правило?')">🗑️ Удалить</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="rule-content">{{ rule.content|linebreaks }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <h3>Правила ещё не добавлены</h3>
+                    <p>{% if current_user.is_admin %}Добавьте первое правило, нажав на кнопку выше.{% else %}Правила скоро появятся.{% endif %}</p>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+</main>
+
+<footer>
+    <p>© 2025 Minecraft Server. Играешь — значит согласен с правилами.</p>
+</footer>
+</body>
+</html>
+

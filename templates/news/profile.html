@@ -1,0 +1,150 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль · {{ current_user.username }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+<header>
+    <div class="header-container">
+        <a href="{% url 'index' %}" class="logo">MC SERVER</a>
+        <nav>
+            <a href="{% url 'index' %}">Главная</a>
+            <a href="{% url 'donate' %}">Донат</a>
+            <a href="{% url 'shop' %}">Магазин</a>
+            <a href="{% url 'rules' %}">Правила</a>
+            <a href="{% url 'forum' %}">Форум</a>
+            {% if current_user %}
+                <a href="{% url 'profile' %}" class="user-avatar-link">
+                    {% if current_user.avatar %}
+                        <img src="{{ current_user.avatar.url }}" alt="{{ current_user.username }}" class="user-avatar">
+                    {% else %}
+                        <div class="user-avatar-placeholder">{{ current_user.username|first|upper }}</div>
+                    {% endif %}
+                    <span class="user-name">{{ current_user.username }}</span>
+                </a>
+                <a href="{% url 'logout' %}">Выход</a>
+            {% else %}
+                <a href="{% url 'register' %}">Регистрация</a>
+                <a href="{% url 'login' %}">Вход</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<section class="hero">
+    <h1>Личный кабинет</h1>
+    <p>Управление профилем и настройками аккаунта</p>
+    <div class="divider"></div>
+</section>
+
+<main class="mc-layout">
+    <section class="mc-section">
+        <div class="mc-section-header">
+            <h2 class="mc-section-title">Мой профиль</h2>
+        </div>
+
+        <form action="{% url 'profile' %}" method="post" enctype="multipart/form-data" class="news-form">
+            {% csrf_token %}
+            
+            <div class="profile-avatar-section">
+                <div class="profile-avatar-current">
+                    {% if current_user.avatar %}
+                        <img src="{{ current_user.avatar.url }}" alt="{{ current_user.username }}" class="profile-avatar-large">
+                    {% else %}
+                        <div class="profile-avatar-placeholder-large">{{ current_user.username|first|upper }}</div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="id_avatar" class="form-label">Аватарка</label>
+                    <div class="file-input-wrapper">
+                        <input 
+                            type="file" 
+                            id="id_avatar"
+                            name="avatar" 
+                            accept="image/*"
+                            class="form-file-input"
+                        >
+                        <label for="id_avatar" class="file-input-label">
+                            <span class="file-input-icon">📷</span>
+                            <span class="file-input-text">Выберите новую аватарку</span>
+                            <span class="file-input-name"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="id_username" class="form-label">Ник на сервере</label>
+                <input 
+                    type="text" 
+                    id="id_username"
+                    name="username" 
+                    value="{{ current_user.username }}"
+                    placeholder="Введите ник" 
+                    class="form-input"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="id_email" class="form-label">Email</label>
+                <input 
+                    type="email" 
+                    id="id_email"
+                    name="email" 
+                    value="{{ current_user.email }}"
+                    placeholder="Введите email" 
+                    class="form-input"
+                    required
+                >
+            </div>
+
+            <div class="profile-info">
+                <p><strong>Дата регистрации:</strong> {{ current_user.created_at|date:"d.m.Y H:i" }}</p>
+                <p><strong>Последнее обновление:</strong> {{ current_user.updated_at|date:"d.m.Y H:i" }}</p>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="form-submit-btn">
+                    <span>Сохранить изменения</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+                <a href="{% url 'index' %}" class="form-cancel-btn">Отмена</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer>
+    <p>© 2025 Minecraft Server. Личный кабинет пользователя.</p>
+</footer>
+
+<script>
+    // Отображение имени выбранного файла
+    const fileInput = document.getElementById('id_avatar');
+    if (fileInput) {
+        const fileNameSpan = document.querySelector('.file-input-name');
+        const fileTextSpan = document.querySelector('.file-input-text');
+
+        fileInput.addEventListener('change', function(e) {
+            if (this.files && this.files.length > 0) {
+                const fileName = this.files[0].name;
+                fileNameSpan.textContent = fileName;
+                fileNameSpan.style.display = 'block';
+                fileTextSpan.style.display = 'none';
+            } else {
+                fileNameSpan.style.display = 'none';
+                fileTextSpan.style.display = 'block';
+            }
+        });
+    }
+</script>
+</body>
+</html>

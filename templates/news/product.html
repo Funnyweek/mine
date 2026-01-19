@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Продукты</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <a href="{% url 'index' %}" class="logo">Новости</a>
+            <nav>
+                <a href="{% url 'index' %}">Главная</a>
+                <a href="{% url 'product' %}">Продукты</a>
+                {% if current_user.is_admin %}
+                    <a href="{% url 'create_product' %}">Создать продукт</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>Каталог продуктов</h1>
+        <p>Откройте для себя наш ассортимент качественных товаров</p>
+        <div class="divider"></div>
+    </section>
+
+    <main class="products-container">
+        {% if products %}
+        <ul class="products-grid">
+            {% for item in products %}
+            <li class="product-card">
+                <a href="{% url 'product_detail' item.id %}">
+                <div class="product-image-wrapper">
+                    <img src="{{ item.image.url }}" alt="{{ item.name }}" class="product-image">
+                </div>
+                </a>
+                <div class="product-content">
+                    <h2 class="product-name">{{ item.name }}</h2>
+                    <p class="product-description">{{ item.description }}</p>
+                    <div class="product-meta">
+                        <span class="product-price">{{ item.price }} ₽</span>
+                        <a href="{% url 'product_detail' item.id %}" class="read-more">Подробнее →</a>
+                    </div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-state">
+            <h3>Продуктов пока нет</h3>
+            <p>Загляните позже, скоро здесь появятся интересные товары</p>
+        </div>
+        {% endif %}
+    </main>
+
+    <footer>
+        <p>© 2025 Продукты. Все права защищены.</p>
+    </footer>
+</body>
+</html>

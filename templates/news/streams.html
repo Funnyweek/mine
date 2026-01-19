@@ -1,0 +1,158 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Стримы · Minecraft сервер</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+<header>
+    <div class="header-container">
+        <a href="{% url 'index' %}" class="logo">MC SERVER</a>
+        <nav>
+            <a href="{% url 'index' %}">Главная</a>
+            <a href="{% url 'donate' %}">Донат</a>
+            <a href="{% url 'shop' %}">Магазин</a>
+            <a href="{% url 'rules' %}">Правила</a>
+            <a href="{% url 'forum' %}">Форум</a>
+            {% if current_user %}
+                <a href="{% url 'profile' %}" class="user-avatar-link">
+                    {% if current_user.avatar %}
+                        <img src="{{ current_user.avatar.url }}" alt="{{ current_user.username }}" class="user-avatar">
+                    {% else %}
+                        <div class="user-avatar-placeholder">{{ current_user.username|first|upper }}</div>
+                    {% endif %}
+                    <span class="user-name">{{ current_user.username }}</span>
+                </a>
+                <a href="{% url 'logout' %}">Выход</a>
+            {% else %}
+                <a href="{% url 'register' %}">Регистрация</a>
+                <a href="{% url 'login' %}">Вход</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<section class="hero">
+    <h1>Стримы игроков</h1>
+    <p>Смотри трансляции игроков нашего сервера в прямом эфире</p>
+    <div class="divider"></div>
+    {% if current_user.is_admin %}
+        <div class="hero-buttons" style="margin-top: 1rem;">
+            <a href="{% url 'create_stream' %}" class="hero-btn hero-btn-green">Добавить стрим</a>
+        </div>
+    {% endif %}
+</section>
+
+<main class="mc-layout">
+    <section class="mc-section">
+        <div class="mc-section-header">
+            <h2 class="mc-section-title">Все стримы</h2>
+        </div>
+        
+        {% if streams %}
+            <div class="streams-page-container">
+                {% for stream in streams %}
+                <div class="stream-player-card {% if stream.is_live %}stream-live{% endif %}">
+                    <div class="stream-player-header">
+                        <div class="stream-player-info">
+                            <h3 class="stream-player-title">{{ stream.title }}</h3>
+                            <p class="stream-player-streamer">{{ stream.streamer_name }}</p>
+                            {% if stream.is_live %}
+                                <div class="stream-live-indicator">
+                                    <span class="live-dot"></span>
+                                    <span>В эфире · {{ stream.viewers_count }} зрителей</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="stream-player-platform">
+                            <span class="platform-badge">{{ stream.get_platform_display }}</span>
+                        </div>
+                        {% if current_user.is_admin %}
+                            <div class="stream-player-actions">
+                                <a href="{% url 'edit_stream' stream.id %}" class="stream-edit-btn-small">✏️ Редактировать</a>
+                                <a href="{% url 'delete_stream' stream.id %}" class="stream-delete-btn-small" onclick="return confirm('Удалить стрим?')">🗑️ Удалить</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="stream-player-wrapper">
+                        {% if stream.platform == "youtube" %}
+                            {% if stream.embed_url %}
+                                <iframe 
+                                    width="100%" 
+                                    height="500" 
+                                    src="{{ stream.embed_url }}" 
+                                    frameborder="0" 
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                    allowfullscreen
+                                    class="stream-iframe">
+                                </iframe>
+                            {% else %}
+                                <div class="stream-embed-placeholder">
+                                    <p>⚠️ Не удалось загрузить видео</p>
+                                    <p style="font-size: 0.85rem; color: #888; margin-top: 0.5rem;">Возможные причины:</p>
+                                    <ul style="font-size: 0.85rem; color: #888; text-align: left; margin-top: 0.5rem;">
+                                        <li>Неправильный формат ссылки</li>
+                                        <li>Видео недоступно для встраивания (настройки приватности)</li>
+                                        <li>Видео удалено или заблокировано</li>
+                                    </ul>
+                                    <a href="{{ stream.stream_url }}" target="_blank" class="stream-external-link" style="margin-top: 1rem;">Открыть на YouTube →</a>
+                                </div>
+                            {% endif %}
+                        {% elif stream.platform == "twitch" %}
+                            {% if stream.embed_url %}
+                                <iframe 
+                                    src="{{ stream.embed_url }}" 
+                                    frameborder="0" 
+                                    allowfullscreen="true" 
+                                    scrolling="no" 
+                                    height="500" 
+                                    width="100%"
+                                    class="stream-iframe">
+                                </iframe>
+                            {% else %}
+                                <div class="stream-embed-placeholder">
+                                    <p>⚠️ Не удалось загрузить стрим</p>
+                                    <a href="{{ stream.stream_url }}" target="_blank" class="stream-external-link">Открыть на Twitch →</a>
+                                </div>
+                            {% endif %}
+                        {% elif stream.platform == "vk" %}
+                            <iframe 
+                                src="{{ stream.stream_url }}" 
+                                frameborder="0" 
+                                allowfullscreen="true" 
+                                scrolling="no" 
+                                height="500" 
+                                width="100%"
+                                class="stream-iframe">
+                            </iframe>
+                        {% else %}
+                            <div class="stream-embed-placeholder">
+                                <p>Плеер для этой платформы</p>
+                                <a href="{{ stream.stream_url }}" target="_blank" class="stream-external-link">Открыть стрим →</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>Стримов пока нет</h3>
+                <p>{% if current_user.is_admin %}Добавьте первый стрим, нажав на кнопку выше.{% else %}Стримы игроков появятся здесь, когда они начнут трансляции.{% endif %}</p>
+            </div>
+        {% endif %}
+    </section>
+</main>
+
+<footer>
+    <p>© 2025 Minecraft Server. Стримы игроков сервера.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,190 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактировать стрим · Стримы</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+<header>
+    <div class="header-container">
+        <a href="{% url 'index' %}" class="logo">MC SERVER</a>
+        <nav>
+            <a href="{% url 'index' %}">Главная</a>
+            <a href="{% url 'donate' %}">Донат</a>
+            <a href="{% url 'shop' %}">Магазин</a>
+            <a href="{% url 'rules' %}">Правила</a>
+            <a href="{% url 'forum' %}">Форум</a>
+            {% if current_user %}
+                <a href="{% url 'profile' %}" class="user-avatar-link">
+                    {% if current_user.avatar %}
+                        <img src="{{ current_user.avatar.url }}" alt="{{ current_user.username }}" class="user-avatar">
+                    {% else %}
+                        <div class="user-avatar-placeholder">{{ current_user.username|first|upper }}</div>
+                    {% endif %}
+                    <span class="user-name">{{ current_user.username }}</span>
+                </a>
+                <a href="{% url 'logout' %}">Выход</a>
+            {% else %}
+                <a href="{% url 'register' %}">Регистрация</a>
+                <a href="{% url 'login' %}">Вход</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Редактировать стрим</h1>
+        <p class="form-subtitle">Измените информацию о стриме</p>
+        <div class="form-divider"></div>
+    </div>
+
+    <form action="{% url 'edit_stream' stream.id %}" method="post" enctype="multipart/form-data" class="news-form">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="id_title" class="form-label">Название стрима</label>
+            <input 
+                type="text" 
+                id="id_title"
+                name="title" 
+                value="{{ stream.title }}"
+                placeholder="Например: Обзор нового обновления" 
+                class="form-input"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="id_streamer_name" class="form-label">Ник стримера</label>
+            <input 
+                type="text" 
+                id="id_streamer_name"
+                name="streamer_name" 
+                value="{{ stream.streamer_name }}"
+                placeholder="Ник игрока на сервере" 
+                class="form-input"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="id_platform" class="form-label">Платформа</label>
+            <select 
+                id="id_platform"
+                name="platform" 
+                class="form-input"
+                required
+            >
+                <option value="youtube" {% if stream.platform == "youtube" %}selected{% endif %}>YouTube</option>
+                <option value="twitch" {% if stream.platform == "twitch" %}selected{% endif %}>Twitch</option>
+                <option value="vk" {% if stream.platform == "vk" %}selected{% endif %}>VK Live</option>
+                <option value="other" {% if stream.platform == "other" %}selected{% endif %}>Другое</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="id_stream_url" class="form-label">Ссылка на стрим/видео</label>
+            <input 
+                type="url" 
+                id="id_stream_url"
+                name="stream_url" 
+                value="{{ stream.stream_url }}"
+                placeholder="https://www.youtube.com/watch?v=..." 
+                class="form-input"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="id_thumbnail" class="form-label">Превью (опционально)</label>
+            {% if stream.thumbnail %}
+                <div class="current-image-wrapper">
+                    <p class="current-image-label">Текущее превью:</p>
+                    <img src="{{ stream.thumbnail.url }}" alt="Превью" class="current-image-preview">
+                </div>
+            {% endif %}
+            <div class="file-input-wrapper">
+                <input 
+                    type="file" 
+                    id="id_thumbnail"
+                    name="thumbnail" 
+                    accept="image/*"
+                    class="form-file-input"
+                >
+                <label for="id_thumbnail" class="file-input-label">
+                    <span class="file-input-icon">📷</span>
+                    <span class="file-input-text">{% if stream.thumbnail %}Выберите новое превью{% else %}Выберите превью стрима{% endif %}</span>
+                    <span class="file-input-name"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="id_is_live" class="form-label">
+                <input 
+                    type="checkbox" 
+                    id="id_is_live"
+                    name="is_live" 
+                    class="form-checkbox"
+                    {% if stream.is_live %}checked{% endif %}
+                >
+                В эфире (LIVE)
+            </label>
+        </div>
+
+        <div class="form-group">
+            <label for="id_viewers_count" class="form-label">Количество зрителей</label>
+            <input 
+                type="number" 
+                id="id_viewers_count"
+                name="viewers_count" 
+                value="{{ stream.viewers_count }}"
+                placeholder="0" 
+                class="form-input"
+                min="0"
+            >
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="form-submit-btn">
+                <span>Сохранить изменения</span>
+                <span class="btn-arrow">→</span>
+            </button>
+            <a href="{% url 'streams_page' %}" class="form-cancel-btn">Отмена</a>
+        </div>
+    </form>
+</div>
+
+<footer>
+    <p>© 2025 Minecraft Server. Управление стримами.</p>
+</footer>
+
+<script>
+    // Отображение имени выбранного файла
+    const fileInput = document.getElementById('id_thumbnail');
+    if (fileInput) {
+        const fileNameSpan = document.querySelector('.file-input-name');
+        const fileTextSpan = document.querySelector('.file-input-text');
+
+        fileInput.addEventListener('change', function(e) {
+            if (this.files && this.files.length > 0) {
+                const fileName = this.files[0].name;
+                fileNameSpan.textContent = fileName;
+                fileNameSpan.style.display = 'block';
+                fileTextSpan.style.display = 'none';
+            } else {
+                fileNameSpan.style.display = 'none';
+                fileTextSpan.style.display = 'block';
+            }
+        });
+    }
+</script>
+</body>
+</html>

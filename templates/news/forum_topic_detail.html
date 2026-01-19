@@ -1,0 +1,91 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ topic.title }} · Форум</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+<header>
+    <div class="header-container">
+        <a href="{% url 'index' %}" class="logo">MC SERVER</a>
+        <nav>
+            <a href="{% url 'index' %}">Главная</a>
+            <a href="{% url 'donate' %}">Донат</a>
+            <a href="{% url 'shop' %}">Магазин</a>
+            <a href="{% url 'rules' %}">Правила</a>
+            <a href="{% url 'forum' %}">Форум</a>
+        </nav>
+    </div>
+</header>
+
+<main class="mc-forum-topic-container">
+    <a href="{% url 'forum' %}" class="back-button">Назад к списку тем</a>
+
+    <section class="mc-section">
+        <div class="mc-section-header">
+            <h1 class="mc-section-title">{{ topic.title }}</h1>
+        </div>
+
+        <div class="mc-forum-posts">
+            <div class="mc-forum-post mc-forum-post-main">
+                <div class="mc-forum-post-header">
+                    <span class="mc-forum-author">{{ topic.author_name }}</span>
+                    <span class="mc-forum-date">{{ topic.created_at|date:"d.m.Y H:i" }}</span>
+                </div>
+                <div class="mc-forum-post-content">
+                    {{ topic.content|linebreaks }}
+                </div>
+            </div>
+
+            {% for post in posts %}
+            <div class="mc-forum-post">
+                <div class="mc-forum-post-header">
+                    <span class="mc-forum-author">{{ post.author_name }}</span>
+                    <span class="mc-forum-date">{{ post.created_at|date:"d.m.Y H:i" }}</span>
+                </div>
+                <div class="mc-forum-post-content">
+                    {{ post.content|linebreaks }}
+                </div>
+            </div>
+            {% empty %}
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="mc-section">
+        <div class="mc-section-header">
+            <h2 class="mc-section-title">Ответить в теме</h2>
+        </div>
+
+        <form method="post" class="news-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Ник на сервере</label>
+                <input type="text" name="author_name" class="form-input" placeholder="Ваш ник (можно оставить пустым)">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Сообщение</label>
+                <textarea name="content" class="form-textarea" placeholder="Ваш ответ" required></textarea>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="form-submit-btn">
+                    Отправить ответ
+                    <span class="btn-arrow">→</span>
+                </button>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer>
+    <p>© 2025 Minecraft Server. Форум.</p>
+</footer>
+</body>
+</html>
+

@@ -1,0 +1,130 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Скачать лаунчер · Minecraft сервер</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+<header>
+    <div class="header-container">
+        <a href="{% url 'index' %}" class="logo">MC SERVER</a>
+        <nav>
+            <a href="{% url 'index' %}">Главная</a>
+            <a href="{% url 'donate' %}">Донат</a>
+            <a href="{% url 'shop' %}">Магазин</a>
+            <a href="{% url 'rules' %}">Правила</a>
+            <a href="{% url 'forum' %}">Форум</a>
+            {% if current_user %}
+                <a href="{% url 'profile' %}" class="user-avatar-link">
+                    {% if current_user.avatar %}
+                        <img src="{{ current_user.avatar.url }}" alt="{{ current_user.username }}" class="user-avatar">
+                    {% else %}
+                        <div class="user-avatar-placeholder">{{ current_user.username|first|upper }}</div>
+                    {% endif %}
+                    <span class="user-name">{{ current_user.username }}</span>
+                </a>
+                <a href="{% url 'logout' %}">Выход</a>
+            {% else %}
+                <a href="{% url 'register' %}">Регистрация</a>
+                <a href="{% url 'login' %}">Вход</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<section class="hero">
+    <h1>Скачать лаунчер</h1>
+    <p>Получи официальный лаунчер нашего сервера и начни играть прямо сейчас</p>
+    <div class="divider"></div>
+</section>
+
+<main class="mc-layout">
+    <section class="mc-section">
+        <div class="mc-section-header">
+            <h2 class="mc-section-title">Лаунчер сервера</h2>
+        </div>
+
+        <div class="launcher-content">
+            <div class="launcher-info">
+                <div class="launcher-icon">🎮</div>
+                <h3>Официальный лаунчер</h3>
+                <p class="launcher-description">
+                    Наш лаунчер автоматически настроит всё необходимое для игры на сервере.
+                    Просто скачай, установи и запусти - всё готово к игре!
+                </p>
+                
+                <div class="launcher-features">
+                    <div class="launcher-feature">
+                        <span class="feature-icon">✅</span>
+                        <span>Автоматическая настройка</span>
+                    </div>
+                    <div class="launcher-feature">
+                        <span class="feature-icon">✅</span>
+                        <span>Быстрый вход на сервер</span>
+                    </div>
+                    <div class="launcher-feature">
+                        <span class="feature-icon">✅</span>
+                        <span>Обновления в один клик</span>
+                    </div>
+                    <div class="launcher-feature">
+                        <span class="feature-icon">✅</span>
+                        <span>Безопасно и проверено</span>
+                    </div>
+                </div>
+
+                <div class="launcher-download-section">
+                    <a href="#" class="launcher-download-btn" id="downloadBtn">
+                        <span class="download-icon">⬇️</span>
+                        <span class="download-text">Скачать лаунчер</span>
+                        <span class="download-size">(~50 MB)</span>
+                    </a>
+                    <p class="launcher-note">
+                        * После скачивания запусти установщик и следуй инструкциям
+                    </p>
+                </div>
+
+                <div class="launcher-instructions">
+                    <h4>Инструкция по установке:</h4>
+                    <ol>
+                        <li>Скачай лаунчер по кнопке выше</li>
+                        <li>Запусти установщик (LauncherSetup.exe)</li>
+                        <li>Следуй инструкциям установщика</li>
+                        <li>Запусти лаунчер с рабочего стола</li>
+                        <li>Введи свой ник и нажми "Играть"</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <p>© 2025 Minecraft Server. Скачай лаунчер и присоединяйся к игре!</p>
+</footer>
+
+<script>
+    // Обработчик кнопки скачивания
+    document.getElementById('downloadBtn').addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Здесь можно указать прямую ссылку на файл лаунчера
+        // Например: window.location.href = 'https://yourserver.com/launcher/LauncherSetup.exe';
+        // Или использовать медиа-файл: window.location.href = '/media/launcher/LauncherSetup.exe';
+        
+        // Пока показываем сообщение (замени на реальную ссылку)
+        const downloadUrl = prompt('Введите URL для скачивания лаунчера (или оставьте пустым для теста):');
+        if (downloadUrl) {
+            window.location.href = downloadUrl;
+        } else {
+            alert('Ссылка на скачивание будет добавлена администратором. Пока можно использовать прямую ссылку на файл.');
+        }
+    });
+</script>
+</body>
+</html>

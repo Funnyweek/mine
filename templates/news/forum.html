@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Форум · Minecraft сервер</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+<header>
+    <div class="header-container">
+        <a href="{% url 'index' %}" class="logo">MC SERVER</a>
+        <nav>
+            <a href="{% url 'index' %}">Главная</a>
+            <a href="{% url 'donate' %}">Донат</a>
+            <a href="{% url 'shop' %}">Магазин</a>
+            <a href="{% url 'rules' %}">Правила</a>
+            <a href="{% url 'forum' %}">Форум</a>
+            {% if current_user %}
+                <a href="{% url 'profile' %}" class="user-avatar-link">
+                    {% if current_user.avatar %}
+                        <img src="{{ current_user.avatar.url }}" alt="{{ current_user.username }}" class="user-avatar">
+                    {% else %}
+                        <div class="user-avatar-placeholder">{{ current_user.username|first|upper }}</div>
+                    {% endif %}
+                    <span class="user-name">{{ current_user.username }}</span>
+                </a>
+                <a href="{% url 'logout' %}">Выход</a>
+            {% else %}
+                <a href="{% url 'register' %}">Регистрация</a>
+                <a href="{% url 'login' %}">Вход</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<section class="hero">
+    <h1>Форум сервера</h1>
+    <p>Задай вопрос, оставь жалобу или поделись идеей по развитию проекта</p>
+    <div class="divider"></div>
+    <div class="hero-buttons">
+        <a href="{% url 'create_topic' %}" class="hero-btn hero-btn-blue">Создать тему</a>
+    </div>
+    <p style="margin-top: 1rem; font-size: 0.9rem; color: #8f8;">* Регистрация не нужна — просто укажи свой ник</p>
+</section>
+
+<main class="mc-layout">
+    <section class="mc-section">
+        <div class="mc-section-header">
+            <h2 class="mc-section-title">Все темы</h2>
+        </div>
+        
+        <!-- Форма поиска -->
+        <form method="get" action="{% url 'forum' %}" class="forum-search-form">
+            <input 
+                type="text" 
+                name="search" 
+                placeholder="Поиск по темам, авторам или содержимому..." 
+                value="{{ search_query }}"
+                class="forum-search-input"
+            >
+            <button type="submit" class="forum-search-btn">🔍 Найти</button>
+            {% if search_query %}
+                <a href="{% url 'forum' %}" class="forum-search-clear">✕ Сбросить</a>
+            {% endif %}
+        </form>
+        
+        {% if search_query %}
+            <p style="margin: 1rem 0; color: #8f8; font-size: 0.9rem;">
+                Найдено тем: {{ topics.count }}
+            </p>
+        {% endif %}
+
+        {% if topics %}
+            <ul class="forum-topic-list">
+                {% for topic in topics %}
+                <li class="forum-topic-item">
+                    <a href="{% url 'forum_topic_detail' topic.id %}" class="forum-topic-title">
+                        {{ topic.title }}
+                    </a>
+                    <div class="forum-topic-meta">
+                        <span>Автор: {{ topic.author_name }}</span>
+                        <span>Создано: {{ topic.created_at|date:"d.m.Y H:i" }}</span>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty-state">
+                <h3>Тем пока нет</h3>
+                <p>Нажми на «Создать тему» и начни обсуждение первым!</p>
+            </div>
+        {% endif %}
+    </section>
+</main>
+
+<footer>
+    <p>© 2025 Minecraft Server. Форум для игроков и администрации.</p>
+</footer>
+</body>
+</html>
+

@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.name }} | Продукты</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <a href="{% url 'index' %}" class="logo">ПРОДУКТЫ</a>
+            <nav>
+                <a href="{% url 'index' %}">Главная</a>
+                <a href="{% url 'product' %}">Продукты</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="article-container">
+        <div class="article-actions">
+            <a href="{% url 'product' %}" class="back-button">Назад к продуктам</a>
+            {% if current_user.is_admin %}
+                <a href="{% url 'edit_product' product.id %}" class="edit-button">Редактировать продукт</a>
+                <a href="{% url 'delete_product' product.id %}" class="delete-button">Удалить продукт</a>
+            {% endif %}
+        </div>
+
+        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="article-hero-image">
+
+        <div class="article-header">
+            <h1 class="article-title">{{ product.name }}</h1>
+            <div class="article-meta">
+                <span class="product-price-large">{{ product.price }} ₽</span>
+                <span class="article-divider"></span>
+                <span class="article-date">{{ product.created_at|date:"d M Y, H:i" }}</span>
+            </div>
+        </div>
+
+        <div class="article-divider-line"></div>
+
+        <article class="article-content">
+            <p class="article-text">{{ product.description|linebreaks }}</p>
+        </article>
+
+        <div class="article-divider-line"></div>
+    </main>
+
+    <footer>
+        <p>© 2025 Продукты. Все права защищены.</p>
+    </footer>
+</body>
+</html>

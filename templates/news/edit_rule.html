@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактировать правило · Правила</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+<header>
+    <div class="header-container">
+        <a href="{% url 'index' %}" class="logo">MC SERVER</a>
+        <nav>
+            <a href="{% url 'index' %}">Главная</a>
+            <a href="{% url 'donate' %}">Донат</a>
+            <a href="{% url 'shop' %}">Магазин</a>
+            <a href="{% url 'rules' %}">Правила</a>
+            <a href="{% url 'forum' %}">Форум</a>
+            {% if current_user %}
+                <a href="{% url 'profile' %}" class="user-avatar-link">
+                    {% if current_user.avatar %}
+                        <img src="{{ current_user.avatar.url }}" alt="{{ current_user.username }}" class="user-avatar">
+                    {% else %}
+                        <div class="user-avatar-placeholder">{{ current_user.username|first|upper }}</div>
+                    {% endif %}
+                    <span class="user-name">{{ current_user.username }}</span>
+                </a>
+                <a href="{% url 'logout' %}">Выход</a>
+            {% else %}
+                <a href="{% url 'register' %}">Регистрация</a>
+                <a href="{% url 'login' %}">Вход</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<div class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Редактировать правило</h1>
+        <p class="form-subtitle">Измените информацию о правиле</p>
+        <div class="form-divider"></div>
+    </div>
+
+    <form action="{% url 'edit_rule' rule.id %}" method="post" class="news-form">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="id_title" class="form-label">Заголовок правила</label>
+            <input 
+                type="text" 
+                id="id_title"
+                name="title" 
+                value="{{ rule.title }}"
+                placeholder="Например: Общие правила" 
+                class="form-input"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="id_order" class="form-label">Порядок отображения</label>
+            <input 
+                type="number" 
+                id="id_order"
+                name="order" 
+                value="{{ rule.order }}"
+                placeholder="0 (чем меньше, тем выше в списке)" 
+                class="form-input"
+                min="0"
+            >
+            <small style="color: #888; font-size: 0.85rem; margin-top: 0.5rem; display: block;">
+                Чем меньше число, тем выше правило в списке
+            </small>
+        </div>
+
+        <div class="form-group">
+            <label for="id_content" class="form-label">Текст правила</label>
+            <textarea 
+                id="id_content"
+                name="content" 
+                placeholder="Опишите правило. Можно использовать несколько строк, каждая строка будет отдельным пунктом." 
+                class="form-textarea"
+                rows="12"
+                required
+            >{{ rule.content }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="form-submit-btn">
+                <span>Сохранить изменения</span>
+                <span class="btn-arrow">→</span>
+            </button>
+            <a href="{% url 'rules' %}" class="form-cancel-btn">Отмена</a>
+        </div>
+    </form>
+</div>
+
+<footer>
+    <p>© 2025 Minecraft Server. Управление правилами.</p>
+</footer>
+</body>
+</html>

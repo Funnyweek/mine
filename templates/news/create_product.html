@@ -1,0 +1,119 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Создать продукт | Продукты</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <a href="{% url 'index' %}" class="logo">ПРОДУКТЫ</a>
+            <nav>
+                <a href="{% url 'index' %}">Главная</a>
+                <a href="{% url 'product' %}">Продукты</a>
+            </nav>
+        </div>
+    </header>
+    <div class="form-container">
+        <div class="form-header">
+            <h1 class="form-title">Создать продукт</h1>
+            <p class="form-subtitle">Заполните форму для добавления нового товара</p>
+            <div class="form-divider"></div>
+        </div>
+
+        <form action="{% url 'create_product' %}" method="post" enctype="multipart/form-data" class="news-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="id_name" class="form-label">Название</label>
+                <input 
+                    type="text" 
+                    id="id_name"
+                    name="name" 
+                    placeholder="Введите название продукта" 
+                    class="form-input"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="id_price" class="form-label">Цена</label>
+                <input 
+                    type="number" 
+                    id="id_price"
+                    name="price" 
+                    placeholder="Введите цену (например: 1000.00)" 
+                    class="form-input"
+                    step="0.01"
+                    min="0"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="id_description" class="form-label">Описание</label>
+                <textarea 
+                    id="id_description"
+                    name="description" 
+                    placeholder="Введите описание продукта" 
+                    class="form-textarea"
+                    rows="8"
+                    required
+                ></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="id_image" class="form-label">Изображение</label>
+                <div class="file-input-wrapper">
+                    <input 
+                        type="file" 
+                        id="id_image"
+                        name="image" 
+                        accept="image/*"
+                        class="form-file-input"
+                        required
+                    >
+                    <label for="id_image" class="file-input-label">
+                        <span class="file-input-icon">📷</span>
+                        <span class="file-input-text">Выберите изображение</span>
+                        <span class="file-input-name"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="form-submit-btn">
+                    <span>Создать продукт</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+                <a href="{% url 'product' %}" class="form-cancel-btn">Отмена</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Отображение имени выбранного файла
+        const fileInput = document.getElementById('id_image');
+        const fileNameSpan = document.querySelector('.file-input-name');
+        const fileTextSpan = document.querySelector('.file-input-text');
+
+        fileInput.addEventListener('change', function(e) {
+            if (this.files && this.files.length > 0) {
+                const fileName = this.files[0].name;
+                fileNameSpan.textContent = fileName;
+                fileNameSpan.style.display = 'block';
+                fileTextSpan.style.display = 'none';
+            } else {
+                fileNameSpan.style.display = 'none';
+                fileTextSpan.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft сервер</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Пиксельный шрифт под майнкрафт-стиль -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <a href="{% url 'index' %}" class="logo">MC SERVER</a>
+            <nav>
+                <a href="{% url 'index' %}">Главная</a>
+                <a href="{% url 'donate' %}">Донат</a>
+                <a href="{% url 'shop' %}">Магазин</a>
+                <a href="{% url 'rules' %}">Правила</a>
+                <a href="{% url 'forum' %}">Форум</a>
+                {% if current_user %}
+                    <a href="{% url 'profile' %}" class="user-avatar-link">
+                        {% if current_user.avatar %}
+                            <img src="{{ current_user.avatar.url }}" alt="{{ current_user.username }}" class="user-avatar">
+                        {% else %}
+                            <div class="user-avatar-placeholder">{{ current_user.username|first|upper }}</div>
+                        {% endif %}
+                        <span class="user-name">{{ current_user.username }}</span>
+                    </a>
+                    <a href="{% url 'logout' %}">Выход</a>
+                {% else %}
+                    <a href="{% url 'register' %}">Регистрация</a>
+                    <a href="{% url 'login' %}">Вход</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>Добро пожаловать на Minecraft сервер</h1>
+        <p>IP: <span class="hero-ip">play.yourserver.ru</span> · Версия: 1.20+ · Онлайн без лицензии</p>
+        <div class="divider"></div>
+    </section>
+
+    <main class="mc-layout">
+        <div class="main-content-wrapper">
+            <!-- Блок новостей -->
+            <section class="mc-section main-news-section">
+            <div class="mc-section-header">
+                <h2 class="mc-section-title">Новости сервера</h2>
+                {% if current_user.is_admin %}
+                    <a href="{% url 'create_news' %}" class="mc-link-small">Добавить новость</a>
+                {% endif %}
+            </div>
+                {% if latest_news %}
+                    <ul class="news-grid">
+                        {% for item in latest_news %}
+                        <li class="news-card">
+                            <a href="{% url 'news_detail' item.id %}">
+                                <div class="news-image-wrapper">
+                                    <img src="{{ item.image.url }}" alt="{{ item.title }}" class="news-image">
+                                </div>
+                            </a>
+                            <div class="news-content">
+                                <h3 class="news-title">{{ item.title }}</h3>
+                                <p class="news-text">{{ item.content }}</p>
+                                <div class="news-meta">
+                                    <span class="news-date">{{ item.created_at|date:"d.m.Y" }}</span>
+                                    <a href="{% url 'news_detail' item.id %}" class="read-more">Читать →</a>
+                                </div>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="empty-state">
+                        <h3>Пока нет новостей</h3>
+                        <p>Администрация скоро напишет о ближайших вайпах и ивентах.</p>
+                    </div>
+                {% endif %}
+            </section>
+
+            <!-- Блок стримов -->
+            <section class="mc-section streams-section">
+                <div class="mc-section-header">
+                    <h2 class="mc-section-title">Стримы</h2>
+                    {% if current_user.is_admin %}
+                        <a href="{% url 'create_stream' %}" class="mc-link-small">Добавить стрим</a>
+                    {% endif %}
+                </div>
+                {% if streams %}
+                    <div class="streams-container">
+                        {% for stream in streams %}
+                        <div class="stream-card {% if stream.is_live %}stream-live{% endif %}">
+                            <a href="{% url 'streams_page' %}" class="stream-link">
+                                <div class="stream-thumbnail-wrapper">
+                                    {% if stream.thumbnail %}
+                                        <img src="{{ stream.thumbnail.url }}" alt="{{ stream.title }}" class="stream-thumbnail">
+                                    {% else %}
+                                        <div class="stream-thumbnail-placeholder">📺</div>
+                                    {% endif %}
+                                    {% if stream.is_live %}
+                                        <div class="stream-live-badge">LIVE</div>
+                                    {% endif %}
+                                    <div class="stream-platform-badge">{{ stream.get_platform_display }}</div>
+                                </div>
+                                <div class="stream-info">
+                                    <h4 class="stream-title">{{ stream.title }}</h4>
+                                    <p class="stream-streamer">{{ stream.streamer_name }}</p>
+                                    {% if stream.is_live %}
+                                        <div class="stream-viewers">
+                                            <span class="viewers-icon">👁️</span>
+                                            <span class="viewers-count">{{ stream.viewers_count }} зрителей</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </a>
+                            {% if current_user.is_admin %}
+                                <div class="stream-admin-actions">
+                                    <a href="{% url 'edit_stream' stream.id %}" class="stream-edit-btn">✏️</a>
+                                    <a href="{% url 'delete_stream' stream.id %}" class="stream-delete-btn" onclick="return confirm('Удалить стрим?')">🗑️</a>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <h3>Стримов пока нет</h3>
+                        <p>Стримы игроков появятся здесь, когда они начнут трансляции.</p>
+                    </div>
+                {% endif %}
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2025 Minecraft Server. Неофициальный сайт, Mojang с нами не связан.</p>
+    </footer>
+</body>
+</html>

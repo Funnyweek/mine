@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход · Minecraft сервер</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+<header>
+    <div class="header-container">
+        <a href="{% url 'index' %}" class="logo">MC SERVER</a>
+        <nav>
+            <a href="{% url 'index' %}">Главная</a>
+            <a href="{% url 'donate' %}">Донат</a>
+            <a href="{% url 'shop' %}">Магазин</a>
+            <a href="{% url 'rules' %}">Правила</a>
+            <a href="{% url 'forum' %}">Форум</a>
+            <a href="{% url 'register' %}">Регистрация</a>
+            <a href="{% url 'login' %}">Вход</a>
+        </nav>
+    </div>
+</header>
+
+<main class="form-container">
+    <div class="form-header">
+        <h1 class="form-title">Вход</h1>
+        <p class="form-subtitle">Войдите по нику или email</p>
+        <div class="form-divider"></div>
+    </div>
+
+    {% if messages %}
+        <div style="margin-bottom: 1rem;">
+            {% for message in messages %}
+                <div style="
+                    padding: 0.8rem 1rem;
+                    border-radius: 10px;
+                    margin-bottom: 0.6rem;
+                    border: 1px solid rgba(255,255,255,0.1);
+                    background: rgba(255,255,255,0.03);
+                    color: {% if message.tags == 'error' %}#ff6b6b{% else %}#8f8{% endif %};
+                ">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'login' %}" class="news-form">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label class="form-label">Ник или Email</label>
+            <input type="text" name="login" class="form-input" value="{{ login_value|default:'' }}" placeholder="Steve_123 или name@mail.com" required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Пароль</label>
+            <input type="password" name="password" class="form-input" placeholder="Введите пароль" required>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="form-submit-btn">
+                Войти
+                <span class="btn-arrow">→</span>
+            </button>
+            <a href="{% url 'register' %}" class="form-cancel-btn">Регистрация</a>
+        </div>
+    </form>
+</main>
+
+<footer>
+    <p>© 2025 Minecraft Server.</p>
+</footer>
+</body>
+</html>
+
