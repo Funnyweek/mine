@@ -15,27 +15,35 @@ cd funnyweek.github.io
 2. **Создайте виртуальное окружение:**
 ```bash
 python3 -m venv venv
-source venv/bin/activate  # Linux/Mac
+# или
+virtualenv venv
+```
+
+3. **Активируйте виртуальное окружение:**
+```bash
+source venv/bin/activate  # Bash/Zsh (Linux/Mac)
+# или
+source venv/bin/activate.fish  # Fish shell
 # или
 venv\Scripts\activate  # Windows
 ```
 
-3. **Установите зависимости:**
+4. **Установите зависимости:**
 ```bash
 pip install -r requirements.txt
 ```
 
-4. **Примените миграции:**
+5. **Примените миграции:**
 ```bash
 python manage.py migrate
 ```
 
-5. **Создайте суперпользователя (опционально):**
+6. **Создайте суперпользователя (опционально):**
 ```bash
 python manage.py createsuperuser
 ```
 
-6. **Запустите сервер:**
+7. **Запустите сервер:**
 ```bash
 python manage.py runserver
 ```
@@ -58,36 +66,46 @@ cd minecraft-portal
 2. **Создайте виртуальное окружение:**
 ```bash
 python3 -m venv venv
-source venv/bin/activate
+# или
+virtualenv venv
 ```
 
-3. **Установите зависимости:**
+3. **Активируйте виртуальное окружение:**
+```bash
+source venv/bin/activate  # Bash/Zsh (Linux/Mac)
+# или
+source venv/bin/activate.fish  # Fish shell
+# или
+venv\Scripts\activate  # Windows
+```
+
+4. **Установите зависимости:**
 ```bash
 pip install -r requirements.txt
 ```
 
-4. **Настройте settings.py для production:**
+5. **Настройте settings.py для production:**
 ```python
 DEBUG = False
 ALLOWED_HOSTS = ['ваш-домен.ru', 'IP-адрес-сервера']
 ```
 
-5. **Примените миграции:**
+6. **Примените миграции:**
 ```bash
 python manage.py migrate
 ```
 
-6. **Соберите статические файлы:**
+7. **Соберите статические файлы:**
 ```bash
 python manage.py collectstatic --noinput
 ```
 
-7. **Создайте администратора:**
+8. **Создайте администратора:**
 ```bash
 python manage.py make_admin maxim  # или используйте createsuperuser
 ```
 
-8. **Настройте веб-сервер (Nginx + Gunicorn):**
+9. **Настройте веб-сервер (Nginx + Gunicorn):**
 
 Установите Gunicorn:
 ```bash
