@@ -45,14 +45,27 @@ class ForumTopic(models.Model):
     Тема форума: игрок создаёт новую тему, указывает ник и текст.
     """
 
+    CATEGORY_CHOICES = [
+        ("bans", "Баны"),
+        ("complaints", "Жалобы"),
+        ("help", "Помощь"),
+        ("suggestions", "Предложения"),
+    ]
+
     title = models.CharField("Заголовок темы", max_length=255)
     author_name = models.CharField("Ник на сервере", max_length=64)
     content = models.TextField("Текст первого сообщения")
+    category = models.CharField(
+        "Раздел",
+        max_length=20,
+        choices=CATEGORY_CHOICES,
+        default="help",
+    )
     created_at = models.DateTimeField("Создано", auto_now_add=True)
     updated_at = models.DateTimeField("Обновлено", auto_now=True)
 
     class Meta:
-        ordering = ("-updated_at", "-created_at")
+        ordering = ("category", "-updated_at", "-created_at")
         verbose_name = "Тема форума"
         verbose_name_plural = "Темы форума"
 

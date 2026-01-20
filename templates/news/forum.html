@@ -49,13 +49,33 @@
 </section>
 
 <main class="mc-layout">
+    <!-- Фильтры по разделам -->
     <section class="mc-section">
-        <div class="mc-section-header">
-            <h2 class="mc-section-title">Все темы</h2>
+        <div class="forum-categories">
+            <a href="{% url 'forum' %}" class="forum-category-btn {% if not category_filter %}active{% endif %}">
+                Все разделы
+            </a>
+            <a href="{% url 'forum' %}?category=bans" class="forum-category-btn {% if category_filter == 'bans' %}active{% endif %}">
+                🚫 Баны
+            </a>
+            <a href="{% url 'forum' %}?category=complaints" class="forum-category-btn {% if category_filter == 'complaints' %}active{% endif %}">
+                ⚠️ Жалобы
+            </a>
+            <a href="{% url 'forum' %}?category=help" class="forum-category-btn {% if category_filter == 'help' %}active{% endif %}">
+                ❓ Помощь
+            </a>
+            <a href="{% url 'forum' %}?category=suggestions" class="forum-category-btn {% if category_filter == 'suggestions' %}active{% endif %}">
+                💡 Предложения
+            </a>
         </div>
-        
-        <!-- Форма поиска -->
+    </section>
+
+    <!-- Форма поиска -->
+    <section class="mc-section">
         <form method="get" action="{% url 'forum' %}" class="forum-search-form">
+            {% if category_filter %}
+                <input type="hidden" name="category" value="{{ category_filter }}">
+            {% endif %}
             <input 
                 type="text" 
                 name="search" 
@@ -64,38 +84,111 @@
                 class="forum-search-input"
             >
             <button type="submit" class="forum-search-btn">🔍 Найти</button>
-            {% if search_query %}
+            {% if search_query or category_filter %}
                 <a href="{% url 'forum' %}" class="forum-search-clear">✕ Сбросить</a>
             {% endif %}
         </form>
-        
-        {% if search_query %}
-            <p style="margin: 1rem 0; color: #8f8; font-size: 0.9rem;">
-                Найдено тем: {{ topics.count }}
-            </p>
-        {% endif %}
-
-        {% if topics %}
-            <ul class="forum-topic-list">
-                {% for topic in topics %}
-                <li class="forum-topic-item">
-                    <a href="{% url 'forum_topic_detail' topic.id %}" class="forum-topic-title">
-                        {{ topic.title }}
-                    </a>
-                    <div class="forum-topic-meta">
-                        <span>Автор: {{ topic.author_name }}</span>
-                        <span>Создано: {{ topic.created_at|date:"d.m.Y H:i" }}</span>
-                    </div>
-                </li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <div class="empty-state">
-                <h3>Тем пока нет</h3>
-                <p>Нажми на «Создать тему» и начни обсуждение первым!</p>
-            </div>
-        {% endif %}
     </section>
+
+    {% if search_query or category_filter %}
+        <section class="mc-section">
+            <p style="margin: 1rem 0; color: #8f8; font-size: 0.9rem;">
+                {% if search_query and category_filter %}
+                    Найдено тем в разделе "{{ current_category_name }}": {{ topics.count }}
+                {% elif search_query %}
+                    Найдено тем: {{ topics.count }}
+                {% elif category_filter %}
+                    Тем в разделе "{{ current_category_name }}": {{ topics.count }}
+                {% endif %}
+            </p>
+        </section>
+    {% endif %}
+
+    <!-- Разделы форума -->
+    {% if category_filter %}
+        <!-- Если выбран конкретный раздел, показываем только его темы -->
+        <section class="mc-section">
+            <div class="mc-section-header">
+                <h2 class="mc-section-title">
+                    {% if category_filter == 'bans' %}🚫 Баны
+                    {% elif category_filter == 'complaints' %}⚠️ Жалобы
+                    {% elif category_filter == 'help' %}❓ Помощь
+                    {% elif category_filter == 'suggestions' %}💡 Предложения
+                    {% endif %}
+                </h2>
+            </div>
+            
+            {% if topics %}
+                <ul class="forum-topic-list">
+                    {% for topic in topics %}
+                    <li class="forum-topic-item">
+                        <a href="{% url 'forum_topic_detail' topic.id %}" class="forum-topic-title">
+                            {{ topic.title }}
+                        </a>
+                        <div class="forum-topic-meta">
+                            <span>Автор: {{ topic.author_name }}</span>
+                            <span>Создано: {{ topic.created_at|date:"d.m.Y H:i" }}</span>
+                            <span>Ответов: {{ topic.posts.count }}</span>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty-state">
+                    <h3>Тем пока нет</h3>
+                    <p>Нажми на «Создать тему» и начни обсуждение первым!</p>
+                </div>
+            {% endif %}
+        </section>
+    {% else %}
+        <!-- Если не выбран раздел, показываем все разделы -->
+        {% for cat_data in categories_data %}
+            <section class="mc-section">
+                <div class="mc-section-header">
+                    <h2 class="mc-section-title">
+                        {% if cat_data.key == 'bans' %}🚫 Баны
+                        {% elif cat_data.key == 'complaints' %}⚠️ Жалобы
+                        {% elif cat_data.key == 'help' %}❓ Помощь
+                        {% elif cat_data.key == 'suggestions' %}💡 Предложения
+                        {% endif %}
+                    </h2>
+                    <a href="{% url 'forum' %}?category={{ cat_data.key }}" class="forum-view-all">Все темы раздела →</a>
+                </div>
+                
+                <ul class="forum-topic-list">
+                    {% for topic in cat_data.topics %}
+                    <li class="forum-topic-item">
+                        <a href="{% url 'forum_topic_detail' topic.id %}" class="forum-topic-title">
+                            {{ topic.title }}
+                        </a>
+                        <div class="forum-topic-meta">
+                            <span>Автор: {{ topic.author_name }}</span>
+                            <span>Создано: {{ topic.created_at|date:"d.m.Y H:i" }}</span>
+                            <span>Ответов: {{ topic.posts.count }}</span>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                
+                {% if cat_data.total_count > 5 %}
+                    <div style="text-align: center; margin-top: 1rem;">
+                        <a href="{% url 'forum' %}?category={{ cat_data.key }}" class="forum-view-all-btn">
+                            Показать все темы ({{ cat_data.total_count }}) →
+                        </a>
+                    </div>
+                {% endif %}
+            </section>
+        {% endfor %}
+        
+        {% if not categories_data %}
+            <section class="mc-section">
+                <div class="empty-state">
+                    <h3>Тем пока нет</h3>
+                    <p>Нажми на «Создать тему» и начни обсуждение первым!</p>
+                </div>
+            </section>
+        {% endif %}
+    {% endif %}
 </main>
 
 <footer>

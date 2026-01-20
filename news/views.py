@@ -265,11 +265,17 @@ def launcher(request):
 
 def forum(request):
     """
-    Список тем форума с поиском.
+    Список тем форума с поиском и фильтрацией по разделам.
     """
     topics = ForumTopic.objects.all()
     search_query = request.GET.get("search", "")
+    category_filter = request.GET.get("category", "")
     
+    # Фильтрация по категории
+    if category_filter:
+        topics = topics.filter(category=category_filter)
+    
+    # Поиск
     if search_query:
         topics = topics.filter(
             Q(title__icontains=search_query) |
@@ -277,10 +283,42 @@ def forum(request):
             Q(author_name__icontains=search_query)
         )
     
+    # Группировка тем по категориям для отображения
+    categories_data = []
+    category_names = {
+        "bans": "Баны",
+        "complaints": "Жалобы",
+        "help": "Помощь",
+        "suggestions": "Предложения",
+    }
+    
+    if category_filter:
+        # Если выбран конкретный раздел, показываем только его
+        filtered_topics = topics
+    else:
+        # Если не выбран, группируем по категориям
+        for cat_key, cat_name in category_names.items():
+            cat_topics = topics.filter(category=cat_key)
+            if cat_topics.exists():
+                categories_data.append({
+                    "key": cat_key,
+                    "name": cat_name,
+                    "topics": cat_topics[:5],  # Показываем первые 5 тем
+                    "total_count": cat_topics.count(),
+                })
+        filtered_topics = topics
+    
+    # Получаем название текущей категории для отображения
+    current_category_name = category_names.get(category_filter, "") if category_filter else ""
+    
     current_user = get_current_user(request)
     context = {
-        "topics": topics,
+        "categories_data": categories_data,
+        "category_names": category_names,
+        "topics": filtered_topics,
         "search_query": search_query,
+        "category_filter": category_filter,
+        "current_category_name": current_category_name,
         "current_user": current_user,
     }
     return render(request, "news/forum.html", context)
@@ -319,10 +357,12 @@ def create_topic(request):
         content = request.POST.get("content")
 
         if title and content:
+            category = request.POST.get("category", "help")
             topic = ForumTopic.objects.create(
                 title=title,
                 author_name=author_name,
                 content=content,
+                category=category,
             )
             # создаём первое сообщение как копию контента
             ForumPost.objects.create(
