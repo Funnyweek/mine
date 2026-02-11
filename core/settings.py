@@ -25,7 +25,17 @@ SECRET_KEY = "django-insecure-9m9icifwa2@k@hfsw7u!2!l*i5v4j(i*z3-4%nw+fwk@^$s!x*
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+# Разрешенные хосты
+ALLOWED_HOSTS = [
+    'respectably-notable-diplodocus.cloudpub.ru',
+    'localhost',
+    '127.0.0.1',
+]
+
+# Можно также добавить через переменную окружения (для production)
+import os
+if os.environ.get('ALLOWED_HOSTS'):
+    ALLOWED_HOSTS.extend(os.environ.get('ALLOWED_HOSTS').split(','))
 
 
 # Application definition

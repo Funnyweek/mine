@@ -1,0 +1,108 @@
+{% load static %}
+<!-- Виджет погоды -->
+<div id="weather-widget" class="weather-widget">
+    <div class="weather-loading">
+        <span>🌤️ Загрузка погоды...</span>
+    </div>
+</div>
+
+<script>
+    // Загрузка погоды через API
+    (function() {
+        const weatherWidget = document.getElementById('weather-widget');
+        if (!weatherWidget) return;
+
+        const apiUrl = '{% url "weather_api" %}';
+        console.log('Загрузка погоды с URL:', apiUrl);
+
+        fetch(apiUrl, {
+            method: 'GET',
+            headers: {
+                'Accept': 'application/json',
+            },
+            cache: 'no-cache'
+        })
+            .then(response => {
+                console.log('Ответ сервера:', response.status, response.statusText);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Данные погоды получены:', data);
+                
+                // Проверяем, что данные есть
+                if (!data || (data.temperature === null && !data.description)) {
+                    throw new Error('Некорректные данные погоды');
+                }
+                
+                // Формируем HTML для отображения погоды
+                let weatherHTML = '<div class="weather-info">';
+                
+                // Определяем название города для отображения
+                let cityName = 'Алматы'; // По умолчанию
+                if (data.detected_city) {
+                    cityName = data.detected_city;
+                } else if (data.city) {
+                    cityName = data.city;
+                }
+                
+                // Преобразуем английские названия городов в русские
+                const cityNames = {
+                    'Almaty': 'Алматы',
+                    'Moscow': 'Москва',
+                    'Saint Petersburg': 'Санкт-Петербург',
+                    'Novosibirsk': 'Новосибирск',
+                    'Yekaterinburg': 'Екатеринбург',
+                    'Kazan': 'Казань',
+                    'Nizhny Novgorod': 'Нижний Новгород',
+                    'Chelyabinsk': 'Челябинск',
+                    'Samara': 'Самара',
+                    'Omsk': 'Омск',
+                    'Rostov-on-Don': 'Ростов-на-Дону',
+                    'Ufa': 'Уфа',
+                    'Krasnoyarsk': 'Красноярск',
+                    'Voronezh': 'Воронеж',
+                    'Perm': 'Пермь',
+                    'Volgograd': 'Волгоград',
+                    'Krasnodar': 'Краснодар',
+                    'Saratov': 'Саратов',
+                    'Tyumen': 'Тюмень',
+                    'Astana': 'Астана',
+                    'Bishkek': 'Бишкек',
+                    'Tashkent': 'Ташкент',
+                };
+                
+                // Если город найден в словаре, используем русское название
+                if (cityNames[cityName]) {
+                    cityName = cityNames[cityName];
+                }
+                
+                weatherHTML += `<span class="weather-city">🌤️ ${cityName}</span>`;
+                
+                if (data.temperature !== undefined && data.temperature !== null) {
+                    weatherHTML += `<span class="weather-temp">${data.temperature}°C</span>`;
+                }
+                
+                if (data.description && data.description !== 'Ошибка загрузки') {
+                    weatherHTML += `<span class="weather-desc">${data.description}</span>`;
+                }
+                
+                if (data.humidity !== undefined && data.humidity !== null) {
+                    weatherHTML += `<span class="weather-humidity">💧 ${data.humidity}%</span>`;
+                }
+                
+                if (data.wind_speed !== undefined && data.wind_speed !== null) {
+                    weatherHTML += `<span class="weather-wind">💨 ${data.wind_speed} км/ч</span>`;
+                }
+                
+                weatherHTML += '</div>';
+                weatherWidget.innerHTML = weatherHTML;
+            })
+            .catch(error => {
+                console.error('Ошибка загрузки погоды:', error);
+                weatherWidget.innerHTML = '<div class="weather-error">🌤️ Погода временно недоступна</div>';
+            });
+    })();
+</script>

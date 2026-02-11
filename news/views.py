@@ -682,3 +682,129 @@ def logout(request):
         del request.session["site_user_id"]
     messages.success(request, "Вы вышли из аккаунта.")
     return redirect("index")
+
+
+from django.http import JsonResponse
+import urllib.request
+import json
+import os
+
+
+def get_client_ip(request):
+    """
+    Получение IP-адреса клиента из request.
+    Учитывает прокси-серверы и заголовки X-Forwarded-For.
+    """
+    x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+    if x_forwarded_for:
+        ip = x_forwarded_for.split(',')[0].strip()
+    else:
+        ip = request.META.get('REMOTE_ADDR', '')
+    return ip
+
+
+def get_city_by_ip(ip_address):
+    """
+    Определение города по IP-адресу.
+    Использует бесплатный API ip-api.com (без регистрации, до 45 запросов/минуту).
+    Альтернативы: ipapi.co, geojs.io
+    """
+    if not ip_address or ip_address == '127.0.0.1' or ip_address.startswith('192.168.') or ip_address.startswith('10.'):
+        # Локальный IP или localhost - возвращаем Алматы по умолчанию
+        return 'Almaty'
+    
+    try:
+        # Используем ip-api.com (бесплатный, без регистрации)
+        url = f'http://ip-api.com/json/{ip_address}?lang=ru&fields=status,message,city,country'
+        
+        with urllib.request.urlopen(url, timeout=3) as response:
+            data = json.loads(response.read().decode())
+            
+            if data.get('status') == 'success' and data.get('city'):
+                return data['city']
+            else:
+                # Если не удалось определить, возвращаем Алматы
+                return 'Almaty'
+    except Exception as e:
+        print(f"Ошибка определения города по IP {ip_address}: {e}")
+        # В случае ошибки возвращаем Алматы по умолчанию
+        return 'Almaty'
+
+
+def get_weather_by_city(city_name='Almaty'):
+    """
+    Получение данных о погоде в указанном городе.
+    Можно использовать OpenWeatherMap API или другой сервис.
+    
+    Для использования OpenWeatherMap API:
+    1. Зарегистрируйтесь на https://openweathermap.org/api
+    2. Получите бесплатный API ключ
+    3. Установите переменную окружения: export WEATHER_API_KEY='ваш_ключ'
+    4. Раскомментируйте код ниже и закомментируйте заглушку
+    """
+    try:
+        # Пример с OpenWeatherMap API (нужен API ключ)
+        # Раскомментируйте, если хотите использовать реальный API:
+        # 
+        # API_KEY = os.environ.get('WEATHER_API_KEY', '')
+        # if API_KEY:
+        #     url = f'http://api.openweathermap.org/data/2.5/weather?q={city_name}&appid={API_KEY}&units=metric&lang=ru'
+        #     try:
+        #         with urllib.request.urlopen(url, timeout=5) as response:
+        #             data = json.loads(response.read().decode())
+        #             return {
+        #                 'temperature': int(data['main']['temp']),
+        #                 'description': data['weather'][0]['description'],
+        #                 'humidity': data['main']['humidity'],
+        #                 'wind_speed': int(data['wind']['speed'] * 3.6),  # м/с в км/ч
+        #             }
+        #     except Exception as e:
+        #         print(f"Ошибка запроса к API погоды: {e}")
+        
+        # Временная заглушка для тестирования
+        # Замените это на реальный API вызов выше
+        return {
+            'city': city_name,
+            'temperature': 15,
+            'description': 'Облачно',
+            'humidity': 65,
+            'wind_speed': 10
+        }
+    except Exception as e:
+        # В случае ошибки возвращаем данные с ошибкой
+        print(f"Ошибка получения погоды: {e}")
+        return {
+            'city': city_name,
+            'temperature': None,
+            'description': 'Ошибка загрузки',
+            'humidity': None,
+            'wind_speed': None
+        }
+
+
+def weather_api(request):
+    """
+    API endpoint для получения погоды в городе пользователя.
+    Определяет IP-адрес пользователя, затем город, и получает погоду для этого города.
+    """
+    try:
+        # Получаем IP-адрес пользователя
+        client_ip = get_client_ip(request)
+        
+        # Определяем город по IP
+        city = get_city_by_ip(client_ip)
+        
+        # Получаем погоду для этого города
+        weather_data = get_weather_by_city(city)
+        
+        # Добавляем информацию о городе
+        weather_data['detected_city'] = city
+        weather_data['city'] = city  # Для совместимости
+        
+        return JsonResponse(weather_data)
+    except Exception as e:
+        print(f"Ошибка в weather_api: {e}")
+        # В случае ошибки возвращаем погоду для Алматы по умолчанию
+        weather_data = get_weather_by_city('Almaty')
+        weather_data['error'] = 'Не удалось определить ваш город'
+        return JsonResponse(weather_data)

@@ -1552,6 +1552,61 @@ footer {
     font-size: 0.8rem;
 }
 
+/* Weather Widget */
+.weather-widget {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: rgba(18, 35, 18, 0.95);
+    border: 2px solid #33691e;
+    border-radius: 8px;
+    display: inline-block;
+    min-width: 300px;
+}
+
+.weather-loading {
+    color: #90a4ae;
+    font-size: 0.9rem;
+}
+
+.weather-error {
+    color: #ef5350;
+    font-size: 0.9rem;
+}
+
+.weather-info {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.9rem;
+    color: #e8f5e9;
+}
+
+.weather-city {
+    font-weight: 600;
+    color: #cddc39;
+    font-size: 1rem;
+}
+
+.weather-temp {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #66bb6a;
+    font-family: 'Press Start 2P', system-ui, sans-serif;
+}
+
+.weather-desc {
+    color: #90a4ae;
+    text-transform: capitalize;
+}
+
+.weather-humidity,
+.weather-wind {
+    color: #b0bec5;
+    font-size: 0.85rem;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     .header-container {

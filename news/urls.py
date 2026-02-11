@@ -30,6 +30,7 @@ from .views import (
     create_news,
     delete_news,
     edit_news,
+    weather_api,
 )
 
 urlpatterns = [
@@ -73,4 +74,7 @@ urlpatterns = [
     path("create_news/", create_news, name="create_news"),
     path("delete_news/<int:id>/", delete_news, name="delete_news"),
     path("edit_news/<int:id>/", edit_news, name="edit_news"),
+
+
+    path("api/weather/", weather_api, name="weather_api"),
 ]
